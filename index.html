@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shiva आणि Renuka</title>
+<meta name="claude:search" content="A small 3D Marathi couple game for Shiva and Renuka. The player taps to walk near a moonlit fort, collects five flowers with notes, then hugs to reveal a New Year message with fireworks.">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#141a3a;color:#fff6e6;font-family:Mukta,sans-serif}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.box{position:fixed;left:16px;right:16px;bottom:24px;max-width:420px;margin:auto;background:#fff6e6;color:#3a1830;border-radius:18px;padding:16px 18px;text-align:center;font-size:18px;box-shadow:0 8px 30px #0008}
+.box h1{margin:0 0 6px;font-size:26px}.box p{margin:6px 0;white-space:pre-line}
+button{font:700 18px Mukta,sans-serif;background:#c2305a;color:#fff;border:0;border-radius:30px;padding:10px 28px;margin-top:8px}
+#title{position:fixed;top:8px;left:0;right:0;text-align:center;font-size:28px;font-weight:700;color:#ffe08a;text-shadow:0 0 10px #ff5c85,0 2px 4px #000;pointer-events:none}
+#top{position:fixed;top:48px;left:0;right:0;text-align:center;font-size:18px;pointer-events:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="खेळाचे मैदान"></canvas>
+<div id="title">Shiva ❤ Renuka</div><div id="top"></div>
+<div class="box" id="box"><h1 id="h">Shiva ❤ Renuka</h1><p id="p">Renuka, हे छोटंसं जग फक्त तुझ्यासाठी.
+स्क्रीनवर बोट ठेवून चाल आणि ५ फुलं गोळा कर. (3D)</p><button id="b">सुरू करूया</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const c=document.getElementById('c'),$=i=>document.getElementById(i);
+const notes=['तू सोबत असलीस की साधा दिवसही खास वाटतो.','मला जास्त बोलता येत नाही, पण तुझी काळजी मनापासून आहे.','तुझं हसणं म्हणजे माझा सगळा थकवा गायब.','भांडण झालं तरी बोलणं बंद नको, हे माझं वचन.','पुढच्या वर्षीही, प्रत्येक वाटेवर, तू सोबत हवीस.'];
+function show(h,p,b){$('h').textContent=h;$('p').textContent=p;$('b').textContent=b;$('box').hidden=false}
+if(!window.THREE){show('3D लोड झालं नाही','इंटरनेट तपासा आणि page पुन्हा उघडा.','ठीक आहे');$('b').onclick=()=>location.reload()}else game();
+function game(){
+const T=THREE,R=new T.WebGLRenderer({canvas:c,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new T.Scene();S.background=new T.Color(0x1a1f4a);S.fog=new T.Fog(0x1a1f4a,40,95);
+const cam=new T.PerspectiveCamera(50,1,.1,200);
+S.add(new T.HemisphereLight(0xaab4ff,0x3a5a35,.75));const sun=new T.DirectionalLight(0xffe2b0,.7);sun.position.set(8,14,6);S.add(sun);
+function add(geo,color,x,y,z,parent,glow){const m=new T.Mesh(geo,glow?new T.MeshBasicMaterial({color,fog:false}):new T.MeshLambertMaterial({color}));m.position.set(x,y,z);(parent||S).add(m);return m}
+const box=(w,h,d)=>new T.BoxGeometry(w,h,d),ball=r=>new T.SphereGeometry(r,16,12),cone=(r,h,n)=>new T.ConeGeometry(r,h,n||16),cyl=(a,b,h)=>new T.CylinderGeometry(a,b,h,16);
+const ground=add(new T.CircleGeometry(48,64),0x3f7a4c,0,0,0);ground.rotation.x=-Math.PI/2;
+add(ball(2),0xffe9a8,-9,15,-35,null,true);
+const sg=new T.BufferGeometry(),sp=[];for(let i=0;i<300;i++)sp.push(Math.random()*120-60,8+Math.random()*35,-45-Math.random()*10);sg.setAttribute('position',new T.Float32BufferAttribute(sp,3));S.add(new T.Points(sg,new T.PointsMaterial({color:0xffffff,size:.25,fog:false})));
+// fort wall with gate
+for(let i=-30;i<=30;i+=2){if(Math.abs(i)<3)continue;add(box(2,3,1.2),0x6e5a52,i,1.5,-14);add(box(.9,.7,1.2),0x7d675d,i,3.35,-14)}
+[-3.4,3.4].forEach(x=>{add(cyl(1.4,1.7,5),0x7d675d,x,2.5,-14);add(cone(1.8,1.6),0xb5482f,x,5.8,-14)});
+add(box(5,1.2,1),0x6e5a52,0,4,-14);add(cyl(.07,.07,3),0x4a3020,0,6,-14);add(box(1.5,.8,.06),0xff8a1f,.8,7.1,-14);
+for(let i=0;i<90;i++){const rad=i%2?36:42,a=i/90*6.283,x=Math.cos(a)*rad,z=Math.sin(a)*rad;if(z<-11)continue;add(cyl(.2,.3,1.6),0x5a3a24,x,.8,z);add(ball(1.3),i%2?0x2f6b3f:0x3b8250,x,2.4,z)}
+const flames=[];for(let z=26;z>-12;z-=3)[-2.2,2.2].forEach(x=>{add(cyl(.28,.16,.18),0xb5623a,x,.1,z);flames.push(add(cone(.1,.32),0xffc14d,x,.38,z,null,true))});
+function label(t){const k=document.createElement('canvas');k.width=256;k.height=64;const g=k.getContext('2d');g.font='700 40px Mukta,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.shadowColor='#000';g.shadowBlur=8;g.fillText(t,128,44);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(k)}));s.scale.set(2,.5,1);return s}
+[[-12,6],[13,-2],[-14,-9],[14,22]].forEach(([x,z])=>{add(box(4,2.4,3),0xe8d3a8,x,1.2,z);const roof=add(cone(3.2,1.8,4),0xb5482f,x,3.3,z);roof.rotation.y=Math.PI/4;add(box(.9,1.5,.1),0x5a3a24,x,.75,z+1.52);[-1.3,1.3].forEach(d=>add(box(.7,.7,.1),0xffd166,x+d,1.4,z+1.52,null,true))});
+const pond=add(new T.CircleGeometry(5,40),0x3b78b8,-13,.03,26);pond.rotation.x=-Math.PI/2;
+for(let i=0;i<14;i++){const a=i/14*6.283;add(ball(.2),0xff8fb3,-13+Math.cos(a)*3.5,.15,26+Math.sin(a)*3.5)}
+for(let i=0;i<220;i++){const x=Math.random()*64-32,z=Math.random()*46-12;if(Math.abs(x)<3||x*x+z*z>1150)continue;add(ball(.12),[0xff6b8a,0xfff0a0,0xffffff,0xff9a3c][i%4],x,.15,z)}
+function banner(t,w,y,z){const k=document.createElement('canvas');k.width=1024;k.height=160;const g=k.getContext('2d');g.font='700 100px Mukta,sans-serif';g.textAlign='center';g.fillStyle='#ffe08a';g.shadowColor='#ff5c85';g.shadowBlur=24;g.fillText(t,512,115);const m=new T.Mesh(new T.PlaneGeometry(w,w*160/1024),new T.MeshBasicMaterial({map:new T.CanvasTexture(k),transparent:true,fog:false}));m.position.set(0,y,z);S.add(m)}
+const names=()=>{banner('Shiva ❤ Renuka',6.4,4.5,-12)};
+(document.fonts?document.fonts.load('700 100px Mukta','चं').then(names,names):names());
+function person(col,name,woman){const g=new T.Group(),body=new T.Group();g.add(body);
+if(woman)add(cone(.55,1.2),col,0,.65,0,body);else{[-.17,.17].forEach(x=>add(cyl(.12,.12,.6),0xf4efe4,x,.3,0,body));add(cyl(.28,.38,.8),col,0,.95,0,body)}
+add(ball(.32),0xd99a6c,0,1.58,0,body);const h=add(ball(.35),0x1b0f14,0,1.66,-.06,body);h.scale.set(1,.9,1);
+if(woman){add(box(.5,.6,.18),0x1b0f14,0,1.4,-.25,body);add(ball(.13),0x1b0f14,0,1.95,-.2,body)}
+[-.11,.11].forEach(x=>add(ball(.04),0x111111,x,1.6,.29,body));
+const arms=[-1,1].map(d=>{const p=new T.Group();p.position.set(d*.36,1.22,0);add(cyl(.085,.075,.66),col,0,-.3,0,p);add(ball(.1),0xd99a6c,0,-.66,0,p);p.rotation.z=d*.18;body.add(p);return p});g.userData.arms=arms;
+const l=label(name);l.position.y=2.4;g.add(l);g.userData.body=body;S.add(g);return g}
+const me=person(0xd6336c,'Renuka',true),him=person(0xe8a02f,'Shiva');
+const flowers=[[-18,18],[20,12],[-24,-4],[22,-8],[0,8]].map(([x,z])=>{const g=new T.Group();g.position.set(x,0,z);add(cyl(.05,.05,.8),0x2f6b3f,0,.4,0,g);const head=new T.Group();head.position.y=1;g.add(head);for(let k=0;k<6;k++)add(ball(.17),0xff9a3c,.26*Math.cos(k*1.047),.26*Math.sin(k*1.047),0,head,true);add(ball(.15),0xfff0a0,0,0,.08,head,true);S.add(g);g.userData.head=head;return g});
+const heartShape=new T.Shape();heartShape.moveTo(0,-.6);heartShape.bezierCurveTo(-1.1,.1,-.6,.9,0,.35);heartShape.bezierCurveTo(.6,.9,1.1,.1,0,-.6);
+const heart=add(new T.ShapeGeometry(heartShape),0xff5c85,0,0,0,null,true);heart.material.side=T.DoubleSide;
+let hugT=0,state='start',got=0,t=0,down=false,sparks=[];const target=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0);
+function reset(){got=0;hugT=0;[me,him].forEach(p=>{p.userData.body.rotation.set(0,0,0);p.userData.arms.forEach((a,j)=>{a.rotation.set(0,0,(j?1:-1)*.18);a.scale.y=1})});me.position.set(0,0,24);him.position.set(0,0,-11.5);me.rotation.y=Math.PI;him.rotation.y=0;target.copy(me.position);flowers.forEach(f=>f.visible=true);sparks.forEach(s=>S.remove(s.m));sparks=[]}
+$('b').onclick=()=>{$('box').hidden=true;
+if(state==='start'){reset();state='play'}
+else if(state==='note'){state=got===5?'meet':'play';target.copy(me.position)}
+else if(state==='hug'){state='end';show('नवीन वर्षाच्या शुभेच्छा, Renuka ✨','२०२७ मध्ये तुझी सगळी स्वप्नं पूर्ण होवोत.\nआणि त्या प्रवासात मी तुझ्यासोबत असेन.\n\n— तुझाच, Shiva','पुन्हा खेळ')}
+else{reset();state='play'}};
+function point(e){if(state!=='play'&&state!=='meet')return;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);const p=new T.Vector3();if(ray.ray.intersectPlane(plane,p)){if(p.length()>32)p.setLength(32);p.z=Math.max(p.z,-12);target.copy(p)}}
+c.onpointerdown=e=>{down=true;point(e)};c.onpointermove=e=>{if(down)point(e)};onpointerup=onpointercancel=()=>down=false;
+function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+onresize=size;size();reset();
+const look=new T.Vector3(0,1,24);cam.position.set(0,8,36);
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+let walking=false;
+if(state==='play'||state==='meet'){const d=target.clone().sub(me.position),len=d.length();if(len>.1){walking=true;me.position.addScaledVector(d.normalize(),Math.min(len,7*dt));me.rotation.y=Math.atan2(d.x,d.z)}}
+me.userData.body.position.y=walking?Math.abs(Math.sin(t*10))*.12:0;
+flowers.forEach(f=>{f.userData.head.rotation.z=t;f.userData.head.position.y=1+.12*Math.sin(t*3+f.position.x);if(state==='play'&&f.visible&&me.position.distanceTo(f.position)<.9){f.visible=false;state='note';show('फूल '+(++got)+' / ५',notes[got-1],'पुढे')}});
+if(state==='meet'&&me.position.distanceTo(him.position)<2){state='hug';hugT=0;me.position.set(-1.3,0,-5);him.position.set(1.3,0,-5);me.rotation.y=Math.PI/2;him.rotation.y=-Math.PI/2}
+if(state==='hug'||state==='end'){const before=hugT;hugT+=dt;const e=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},walk=e(hugT/1.2),wrap=e((hugT-.7)/1);
+me.position.x=-1.3+1.05*walk;him.position.x=1.3-1.05*walk;me.position.z=-4.86;him.position.z=-5.14;
+[me,him].forEach((p,i)=>{p.userData.body.rotation.x=.12*wrap;p.userData.body.rotation.z=(i?-1:1)*.05*wrap*Math.sin(t*2);p.userData.arms.forEach((a,j)=>{const d=j?1:-1;a.rotation.x=-1.45*wrap;a.rotation.z=d*(.18-.75*wrap);a.scale.y=1+.15*wrap})});
+if(before<2.6&&hugT>=2.6&&state==='hug')show('Hug 🤗','Renuka, I love you.\nफक्त बोलत नाही, निभावणार सुद्धा.','Surprise पाहा')}
+const close=state==='hug'||state==='end';
+heart.visible=close||state==='meet';heart.position.set(him.position.x*(close?0:1),3.3+.15*Math.sin(t*4),him.position.z);heart.scale.setScalar(close?.8:.45);
+flames.forEach((f,i)=>f.scale.y=1+.25*Math.sin(t*9+i));
+if(close&&Math.random()<dt*2){const col=new T.Color().setHSL(Math.random(),.9,.65),o=new T.Vector3(Math.random()*14-7,6+Math.random()*4,-16);for(let k=0;k<40;k++){const m=add(ball(.09),col,o.x,o.y,o.z,null,true),v=new T.Vector3().setFromSphericalCoords(3.5,Math.acos(2*Math.random()-1),Math.random()*6.283);sparks.push({m,v,l:1.3})}}
+sparks=sparks.filter(s=>{s.l-=dt;s.v.y-=2*dt;s.m.position.addScaledVector(s.v,dt);if(s.l>0)return true;S.remove(s.m);s.m.geometry.dispose();s.m.material.dispose();return false});
+const view=state==='hug'?[0,2.6,1.2,1.7,-5]:state==='end'?[0,5,13,5,-12]:[me.position.x,8,me.position.z+12,1,me.position.z];
+cam.position.lerp(new T.Vector3(view[0],view[1],view[2]),.06);look.lerp(new T.Vector3(view[0],view[3],view[4]),.06);cam.lookAt(look);
+$('top').textContent=state==='meet'?'आता किल्ल्याच्या दारात Shiva कडे जा ❤':state==='play'?'🌼 '+got+' / ५':'';
+R.render(S,cam);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+window.dbg={me,him,flowers,target,state:()=>state};
+}
+</script>
+</body>
+</html>
